@@ -1,0 +1,35 @@
+# Python virtual environment and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
+
+# App data: contains user accounts, password hashes and session tokens
+data/
+*.json.tmp
+*.tmp
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Logs
+*.log
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp

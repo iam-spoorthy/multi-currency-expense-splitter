@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Expense Splitter</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><h1>Multi-currency Expense Splitter</h1></header>
+<div class="auth-wrap">
+  <form id="login-form" class="card auth-card" method="post">
+    <h2>Sign in</h2>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+    <p>No account? <a href="/signup">Sign up</a></p>
+  </form>
+</div>
+<div id="toast" hidden></div>
+<script src="/static/common.js"></script>
+<script>
+  $("#login-form").onsubmit = (ev) => guarded(async () => {
+    ev.preventDefault();
+    const f = ev.target;
+    await api("/auth/login", { method: "POST", body: { email: f.email.value, password: f.password.value } });
+    location.href = "/";
+  });
+</script>
+</body>
+</html>

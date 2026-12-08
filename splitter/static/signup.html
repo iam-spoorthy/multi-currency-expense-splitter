@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up · Expense Splitter</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><h1>Multi-currency Expense Splitter</h1></header>
+<div class="auth-wrap">
+  <form id="signup-form" class="card auth-card" method="post">
+    <h2>Create account</h2>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Confirm password <input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Country <select name="country" required></select></label>
+    <p class="hint">Your country sets your default base currency: <strong id="currency-preview"></strong></p>
+    <button>Sign up</button>
+    <p>Already have an account? <a href="/login">Sign in</a></p>
+  </form>
+</div>
+<div id="toast" hidden></div>
+<script src="/static/common.js"></script>
+<script>
+  const TIMEZONE_COUNTRY = {
+    "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Europe/London": "GB", "Asia/Tokyo": "JP",
+    "Asia/Dubai": "AE", "Asia/Singapore": "SG", "Asia/Shanghai": "CN", "Europe/Zurich": "CH",
+    "Europe/Berlin": "DE", "Europe/Paris": "FR", "Europe/Rome": "IT", "Europe/Madrid": "ES",
+    "Europe/Amsterdam": "NL", "Europe/Dublin": "IE", "Europe/Brussels": "BE", "Europe/Vienna": "AT",
+    "Europe/Lisbon": "PT", "Europe/Helsinki": "FI", "Europe/Athens": "GR",
+  };
+
+  function guessCountry(codes) {
+    const region = (navigator.language || "").split("-")[1];
+    if (region && codes.has(region.toUpperCase())) return region.toUpperCase();
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (TIMEZONE_COUNTRY[tz]) return TIMEZONE_COUNTRY[tz];
+    if (tz.startsWith("America/") && !tz.includes("Toronto") && !tz.includes("Vancouver")) return "US";
+    if (tz.includes("Toronto") || tz.includes("Vancouver")) return "CA";
+    if (tz.startsWith("Australia/")) return "AU";
+    return "IN";
+  }
+
+  guarded(async () => {
+    const countries = await api("/countries");
+    const select = $("#signup-form").country;
+    const byCode = new Map(countries.map((c) => [c.code, c]));
+    select.replaceChildren(...countries.map((c) => el("option", { value: c.code, textContent: `${c.name} (${c.currency})` })));
+    select.value = guessCountry(new Set(byCode.keys()));
+    const preview = () => ($("#currency-preview").textContent = byCode.get(select.value).currency);
+    select.onchange = preview;
+    preview();
+  });
+
+  $("#signup-form").onsubmit = (ev) => guarded(async () => {
+    ev.preventDefault();
+    const f = ev.target;
+    if (f.password.value !== f.confirm.value) throw new Error("Passwords do not match");
+    await api("/auth/signup", {
+      method: "POST",
+      body: { email: f.email.value, password: f.password.value, country: f.country.value },
+    });
+    location.href = "/";
+  });
+</script>
+</body>
+</html>

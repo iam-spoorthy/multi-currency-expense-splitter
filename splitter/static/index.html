@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Splitter</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="row-between">
+  <h1>Multi-currency Expense Splitter</h1>
+  <div id="user-bar">
+    <span id="user-email"></span>
+    <span id="user-role" class="badge"></span>
+    <button id="logout">Log out</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="card">
+      <h2>Groups</h2>
+      <ul id="group-list"></ul>
+      <p id="no-groups" class="hint" hidden>No groups yet.</p>
+      <form id="group-form">
+        <h3>New group</h3>
+        <input name="name" placeholder="Group name" required>
+        <label>Base currency <select name="base_currency" required></select></label>
+        <input name="members" placeholder="Members, comma separated">
+        <button>Create group</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Exchange rates</h3>
+      <p class="hint">Value of 1 unit in <span class="ref"></span>.<br><span id="rates-meta"></span></p>
+      <form id="rates-form">
+        <div id="rate-rows"></div>
+        <div class="inline admin-only" hidden>
+          <button type="button" id="add-rate">+ Add currency</button>
+          <button>Save rates</button>
+        </div>
+      </form>
+      <p class="hint user-only">Only admins can change exchange rates.</p>
+    </div>
+  </aside>
+
+  <section id="empty-view" class="card empty-state">
+    <h2>No group selected</h2>
+    <p>Create a group on the left, or pick an existing one, to start recording shared expenses.</p>
+  </section>
+
+  <section id="group-view" hidden>
+    <div class="card">
+      <div class="row-between">
+        <h2 id="group-title"></h2>
+        <button id="delete-group" class="danger">Delete group</button>
+      </div>
+      <p>Base currency: <strong id="base-currency"></strong></p>
+    </div>
+
+    <div class="card">
+      <h3>Members</h3>
+      <ul id="member-list" class="chips"></ul>
+      <p id="no-members" class="hint">No members yet. Add the people sharing expenses in this group.</p>
+      <form id="member-form" class="inline">
+        <input name="name" placeholder="Name" required>
+        <button>Add</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Add expense</h3>
+      <p id="expense-needs-members" class="hint">Add at least one member before adding expenses.</p>
+      <form id="expense-form">
+        <div class="inline">
+          <input name="description" placeholder="Description" required>
+          <label>Paid by <select name="paid_by" required></select></label>
+          <input name="amount" type="number" step="any" min="0" placeholder="Amount" required>
+          <select name="currency" required></select>
+        </div>
+        <fieldset>
+          <legend>Split equally among</legend>
+          <div id="participants"></div>
+        </fieldset>
+        <button>Add expense</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Expenses</h3>
+      <div class="table-scroll">
+        <table id="expense-table">
+          <thead><tr><th>Description</th><th>Paid by</th><th class="num">Amount</th><th class="num">In base</th><th>Split among</th><th class="num">Each</th><th class="num">Remainder (payer)</th><th></th></tr></thead>
+          <tbody id="expense-rows"></tbody>
+        </table>
+      </div>
+      <p id="no-expenses" class="hint">No expenses yet.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Balances</h3>
+        <table><tbody id="balance-rows"></tbody></table>
+        <p id="no-balances" class="hint">Add members to see balances.</p>
+      </div>
+      <div class="card">
+        <h3>Settlements</h3>
+        <ul id="settlement-list"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+<script src="/static/common.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
